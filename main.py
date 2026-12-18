@@ -8,6 +8,7 @@
 
 import csv
 import re
+import sys
 from collections import Counter
 
 import config
@@ -136,9 +137,23 @@ def 분석하고_출력하기(남김, 설정):
     else:
         print("전체 평균: 분석할 행이 없습니다")
 
+def 내보내기(합계, 경로="결과.csv"):
+    """분류별 합계를 새 CSV 파일로 저장한다."""
+    with open(경로, "w", encoding="utf-8-sig", newline="") as f:
+        쓰기 = csv.writer(f)
+        쓰기.writerow(["분류", "합계"])
+
+        for 분류, 값 in sorted(합계.items(), key=lambda x: -x[1]):
+            쓰기.writerow([분류, 값])
 
 def main():
-    설정 = config.설정()
+    # sys.argv는 명령에 적은 단어들의 목록입니다.
+    if len(sys.argv) >= 2:
+        이름 = sys.argv[1]  # 두 번째 단어
+    else:
+        이름 = config.사용할_도메인
+
+    설정 = config.DOMAINS[이름]
     print("=== %s 분석 ===" % 설정["이름"])
 
     행들 = 읽기(설정["파일"])
@@ -189,6 +204,13 @@ def main():
 
     분석하고_출력하기(남김, 설정)
 
+    결과 = 묶기(남김)
+
+    합계 = {}
+    for 분류 in 결과:
+        합계[분류] = 결과[분류][0]
+
+    내보내기(합계)
 
 if __name__ == "__main__":
     main()
